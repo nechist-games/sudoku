@@ -88,7 +88,7 @@ func CheckField(array *types.Field) bool {
 	return flag
 }
 
-func СloneBoard(board *types.Field) types.Field {
+func CloneBoard(board *types.Field) types.Field {
     var result types.Field
 
     for i := 0; i < 9; i++ {
