@@ -31,26 +31,6 @@ func InitDraft(array *types.Field) {
 
 }
 
-func CompleteDraft(array *types.Field) {
-	for i := range 9 {
-		for j := range 9 {
-			if len(array[i][j]) != 1 {
-				for k := 0; k < len(array[i][j]); k++ {
-					row := utils.CheckLine(array[i], array[i][j][k], j)
-					column := utils.CheckLine(utils.GetColumn(array, j), array[i][j][k], i)
-					square := utils.CheckLine(utils.GetSquare(array, i, j), array[i][j][k], (i%3)*3+j%3)
-
-					if row || column || square {
-						res := utils.DeleteItem(array[i][j], array[i][j][k])
-						array[i][j] = res
-						k--
-					}
-				}
-			}
-		}
-	}
-}
-
 func GetDraft(input [81] int) types.Field {
 	var field types.Field
 
@@ -58,7 +38,7 @@ func GetDraft(input [81] int) types.Field {
 
 	InitDraft(&field)
 
-	CompleteDraft(&field)
+	utils.CheckField(&field)
 
 	return field
 }
