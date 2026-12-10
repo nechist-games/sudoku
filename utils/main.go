@@ -9,13 +9,13 @@ func PrintField(array *types.Field) {
 	fmt.Println("-----------------------")
 
 	for i := range 9 {
-    fmt.Println(array[i])
-  }
+		fmt.Println(array[i])
+	}
 
 	fmt.Println("-----------------------")
 }
 
-func DeleteItem(array []int, number int)([]int) {
+func DeleteItem(array []int, number int) []int {
 	res := make([]int, 0, len(array))
 	for _, v := range array {
 		if v != number {
@@ -89,15 +89,19 @@ func CheckField(array *types.Field) bool {
 }
 
 func CloneBoard(board *types.Field) types.Field {
-    var result types.Field
+	if board == nil {
+		return types.Field{}
+	}
 
-    for i := 0; i < 9; i++ {
-        for j := 0; j < 9; j++ {
-            result[i][j] = make([]int, len(board[i][j]))
+	var result types.Field
 
-            copy(result[i][j], board[i][j])
-        }
-    }
+	for i := 0; i < 9; i++ {
+		for j := 0; j < 9; j++ {
+			result[i][j] = make([]int, len(board[i][j]))
 
-    return result
+			copy(result[i][j], board[i][j])
+		}
+	}
+
+	return result
 }

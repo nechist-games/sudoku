@@ -155,3 +155,87 @@ func TestCloneBoard(t *testing.T) {
 		}
 	}
 }
+
+func TestIsCandidateFieldValid(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		changes   map[[2]int][]int
+		wantInput bool
+		wantField bool
+	}{
+		{name: "nonconflicting givens and candidates", changes: map[[2]int][]int{{0, 0}: {1}, {1, 1}: {2}}, wantInput: true, wantField: true},
+		{name: "empty cell", changes: map[[2]int][]int{{0, 0}: {}}},
+		{name: "zero candidate", changes: map[[2]int][]int{{0, 0}: {0}}},
+		{name: "negative candidate", changes: map[[2]int][]int{{0, 0}: {-1}}},
+		{name: "out of range candidate", changes: map[[2]int][]int{{0, 0}: {10}}},
+		{name: "repeated candidate", changes: map[[2]int][]int{{0, 0}: {2, 2, 3}}},
+		{name: "too many candidates", changes: map[[2]int][]int{{0, 0}: {1, 2, 3, 4, 5, 6, 7, 8, 9, 1}}},
+		{name: "repeated row given", changes: map[[2]int][]int{{0, 0}: {1}, {0, 4}: {1}}},
+		{name: "repeated column given", changes: map[[2]int][]int{{0, 0}: {1}, {4, 0}: {1}}},
+		{name: "repeated square given", changes: map[[2]int][]int{{0, 0}: {1}, {1, 1}: {1}}},
+		{name: "fixed digit in neighboring candidates", changes: map[[2]int][]int{{0, 0}: {1}, {0, 1}: {1, 2}}, wantInput: true, wantField: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var field types.Field
+			for i, row := range field {
+				for j := range row {
+					field[i][j] = []int{1, 2, 3, 4, 5, 6, 7, 8, 9}
+				}
+			}
+			for position, cell := range tt.changes {
+				field[position[0]][position[1]] = cell
+			}
+			before := CloneBoard(&field)
+			if got := IsCandidateFieldValid(&field); got != tt.wantInput {
+				t.Errorf("IsCandidateFieldValid = %t, want %t", got, tt.wantInput)
+			}
+			if got := IsFieldValid(&field); got != tt.wantField {
+				t.Errorf("IsFieldValid = %t, want %t", got, tt.wantField)
+			}
+			if !reflect.DeepEqual(field, before) {
+				t.Error("validation changed the field")
+			}
+		})
+	}
+
+	t.Run("solved field", func(t *testing.T) {
+		field := validatorSolvedField()
+		if !IsCandidateFieldValid(&field) {
+			t.Error("rejected a valid solved field")
+		}
+	})
+
+	t.Run("no position for a required digit", func(t *testing.T) {
+		field := validatorSolvedField()
+		field[0][0] = []int{2, 3}
+		if !IsCandidateFieldValid(&field) {
+			t.Error("input validation rejected valid candidate lists and givens")
+		}
+		if IsFieldValid(&field) {
+			t.Error("logical validation accepted a row with no position for 1")
+		}
+	})
+}
+
+func TestNilField(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		check func(*types.Field) bool
+	}{
+		{"IsFieldValid", IsFieldValid},
+		{"IsSolved", IsSolved},
+		{"HasEmptyCells", HasEmptyCells},
+		{"IsCandidateFieldValid", IsCandidateFieldValid},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.check(nil) {
+				t.Errorf("%s(nil) returned true", tt.name)
+			}
+		})
+	}
+	t.Run("CloneBoard", func(t *testing.T) {
+		if got := CloneBoard(nil); !reflect.DeepEqual(got, types.Field{}) {
+			t.Errorf("CloneBoard(nil) = %v, want zero field", got)
+		}
+	})
+}

@@ -24,7 +24,38 @@ func IsInputValid(input [81]int) bool {
 	return true
 }
 
+func IsCandidateFieldValid(field *types.Field) bool {
+	if field == nil {
+		return false
+	}
+
+	var input [81]int
+	for row, cells := range field {
+		for column, cell := range cells {
+			if len(cell) == 0 || len(cell) > 9 {
+				return false
+			}
+
+			var used [10]bool
+			for _, digit := range cell {
+				if digit < 1 || digit > 9 || used[digit] {
+					return false
+				}
+				used[digit] = true
+			}
+			if len(cell) == 1 {
+				input[row*9+column] = cell[0]
+			}
+		}
+	}
+	return IsInputValid(input)
+}
+
 func HasEmptyCells(field *types.Field) bool {
+	if field == nil {
+		return false
+	}
+
 	for _, row := range field {
 		for _, cell := range row {
 			if len(cell) == 0 {
@@ -69,6 +100,10 @@ func IsGroupValid(group types.Group) bool {
 }
 
 func IsFieldValid(field *types.Field) bool {
+	if field == nil {
+		return false
+	}
+
 	for i := range 9 {
 		row, column := (i/3)*3, (i%3)*3
 		if !IsGroupValid(field[i]) ||
@@ -81,6 +116,10 @@ func IsFieldValid(field *types.Field) bool {
 }
 
 func IsSolved(field *types.Field) bool {
+	if field == nil {
+		return false
+	}
+
 	for _, row := range field {
 		for _, cell := range row {
 			if len(cell) != 1 {
